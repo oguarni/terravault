@@ -25,7 +25,7 @@ Top-level application entry points and cross-cutting concerns. These files wire 
 | `/docs` | GET | No² | No | Swagger UI (FastAPI default) |
 | `/redoc` | GET | No² | No | ReDoc (FastAPI default) |
 
-¹ No app-level auth, but Caddy 404s `/metrics` for non-private clients (see `Caddyfile`).
+¹ No app-level auth, but Caddy answers 404 to every `/metrics` request (see `Caddyfile`); Prometheus scrapes the API directly.
 ² `/docs`, `/redoc`, and `/openapi.json` are gated by `settings.docs_enabled` — off in production unless `TERRAVAULT_ENABLE_DOCS=true`; they return 404 when disabled.
 
 #### Middleware
