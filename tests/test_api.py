@@ -286,3 +286,31 @@ def test_unexpected_scan_exception_keeps_content_private(
     errors = [record for record in caplog.records if record.name == 'terravault.api'
               and record.levelno == logging.ERROR]
     assert any("'my_infra.tf': RuntimeError" in record.getMessage() for record in errors)
+
+
+# ---------------------------------------------------------------------------
+# Rate limiting
+# ---------------------------------------------------------------------------
+
+def test_scan_keeps_its_limit_when_redis_is_unreachable(
+    api_client, api_headers, vulnerable_tf, monkeypatch
+):
+    """An outage used to turn every scan into a 500."""
+    from limits.storage import storage_from_string
+    from limits.strategies import FixedWindowRateLimiter
+    from terravault import api
+
+    unreachable = storage_from_string("redis://127.0.0.1:1")
+    monkeypatch.setattr(api.limiter, "_storage", unreachable)
+    monkeypatch.setattr(api.limiter, "_limiter", FixedWindowRateLimiter(unreachable))
+    monkeypatch.setattr(api.limiter, "_storage_dead", False)
+    api.limiter._fallback_storage.reset()  # pylint: disable=protected-access
+
+    statuses = [
+        api_client.post(
+            "/scan", files={"file": ("main.tf", vulnerable_tf)}, headers=api_headers
+        ).status_code
+        for _ in range(11)
+    ]
+
+    assert statuses == [200] * 10 + [429]

@@ -141,22 +141,19 @@ try:
     # Development already uses in-memory; the default redis://localhost:6379 keeps the
     # VM/compose behavior unchanged.
     _use_redis = (not settings.is_development()) and bool(settings.redis_url)
-    try:
-        limiter = Limiter(  # pylint: disable=invalid-name
-            key_func=get_remote_address,
-            storage_uri=settings.redis_url if _use_redis else None,
-            default_limits=[f"{settings.rate_limit_requests}/{settings.rate_limit_window_seconds}seconds"]
-        )
-        RATE_LIMITING_AVAILABLE = True
-        logger.info(
-            "Rate limiting enabled: %s requests per %ss",
-            settings.rate_limit_requests, settings.rate_limit_window_seconds
-        )
-    except (ConnectionError, OSError) as redis_error:  # pragma: no cover
-        # Redis connection failed, use fallback
-        logger.warning("Redis connection failed: %s. Using fallback rate limiter.", redis_error)
-        RATE_LIMITING_AVAILABLE = False
-        limiter = None  # type: ignore[assignment]  # pylint: disable=invalid-name
+    limiter = Limiter(  # pylint: disable=invalid-name
+        key_func=get_remote_address,
+        storage_uri=settings.redis_url if _use_redis else None,
+        default_limits=[f"{settings.rate_limit_requests}/{settings.rate_limit_window_seconds}seconds"],
+        # Redis connects on first use, so an outage surfaces on a request and never
+        # here. slowapi then counts the same limits in this process until Redis answers.
+        in_memory_fallback_enabled=True
+    )
+    RATE_LIMITING_AVAILABLE = True
+    logger.info(
+        "Rate limiting enabled: %s requests per %ss",
+        settings.rate_limit_requests, settings.rate_limit_window_seconds
+    )
 except ImportError:  # pragma: no cover
     RATE_LIMITING_AVAILABLE = False
     limiter = None  # type: ignore[assignment]  # pylint: disable=invalid-name
