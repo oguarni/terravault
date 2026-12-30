@@ -256,6 +256,9 @@ networks:
   terravault-network:
     driver: bridge
     name: terravault-network
+    # Containers created before this ipam block existed, or before any change to it,
+    # need one `docker compose down` first (volumes stay). Otherwise Compose swaps
+    # the network under them and names such as redis and postgres stop resolving.
     ipam:
       config:
         - subnet: 172.30.77.0/24
