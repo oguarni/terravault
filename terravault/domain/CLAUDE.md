@@ -9,7 +9,11 @@ This layer defines business entities and detection logic. It depends only on `co
 ### `models.py`
 - `Severity` enum: `CRITICAL`, `HIGH`, `MEDIUM`, `LOW`, `INFO`
 - `Vulnerability` dataclass: `severity`, `points`, `message`, `resource`, `remediation`
+- `TerraformParseError`: raised by the parser, caught by the scanner. It lives here so the scanner does not import `infrastructure`
 - **Naming collision**: `Vulnerability` here conflicts with the ORM model in `infrastructure/models.py`. Repositories import it as `DomainVulnerability` alias.
+
+### `categories.py`
+- `categorize_vulnerability()` maps a finding message to a category (used by `metrics.py` and the repositories)
 
 ### `security_rules.py`
 - `SecurityRuleEngine` — 11 rule checks, point constants: `CRITICAL=30`, `HIGH=20`, `MEDIUM=10`, `LOW=5`, `INFO=2`

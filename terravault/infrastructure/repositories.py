@@ -12,7 +12,7 @@ import logging
 from terravault.infrastructure.models import Scan, Vulnerability, MLModelVersion
 from terravault.domain.models import Vulnerability as DomainVulnerability
 from terravault.infrastructure.validation import validate_file_hash, validate_scan_id, sanitize_filename
-from terravault.infrastructure.utils import categorize_vulnerability
+from terravault.domain.categories import categorize_vulnerability
 
 logger = logging.getLogger(__name__)
 

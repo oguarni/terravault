@@ -126,7 +126,7 @@ make security-scan # Bandit SAST + pip-audit dependency check
 
 ## Architecture
 
-TerraVault follows **Clean Architecture** with strict layer separation:
+TerraVault follows **Clean Architecture**. The application and infrastructure layers import the domain and never each other, and a test checks it:
 
 ```
 terravault/
@@ -142,24 +142,15 @@ terravault/
 ### Scan Pipeline
 
 ```mermaid
-graph TD
-    A[Terraform .tf File] --> B[HCL2 Parser]
-    B --> C[Feature Extraction Engine]
-
-    C --> D[Rule-based Detection]
-    C --> E[ML Feature Vectorization]
-
-    D --> F[Pattern Matching<br>7 vulnerability categories]
-    E --> G[Isolation Forest<br>Anomaly Detection]
-
-    F --> H[Risk Score Aggregator<br>0.6 x Rules + 0.4 x ML]
-    G --> H
-
-    H --> I[Scan Report<br>Score · Vulnerabilities · Confidence]
-
-    style C fill:#e1f5ff,stroke:#0288d1,stroke-width:2px,color:#01579b
-    style H fill:#fff3e0,stroke:#f57c00,stroke-width:2px,color:#e65100
-    style I fill:#e8f5e9,stroke:#388e3c,stroke-width:2px,color:#1b5e20
+graph LR
+    A["Terraform file (.tf)"] --> B[HCL parser]
+    B --> C["Rule engine<br>11 checks"]
+    B --> D["8 structural features"]
+    C --> E["Sum of points<br>capped at 100"]
+    D --> F["Isolation Forest<br>0 to 100"]
+    E -->|60%| G[Hybrid score]
+    F -->|40%| G
+    G --> H["Report<br>text, JSON or SARIF"]
 ```
 
 ### Scoring System

@@ -1,0 +1,30 @@
+\input{style}
+
+\begin{document}
+% Every arrow is an import, and tests/test_layer_dependencies.py fails when the
+% code stops matching. API and CLI are api.py and cli.py with their formatters.
+\begin{tikzpicture}[x=0.5cm,y=0.5cm]
+  \path[use as bounding box] (0,0) rectangle (62,29);
+  \fill[white] (0,0) rectangle (62,29);
+  \node[font=\PlateTitleFont,text=orchestration,anchor=north west,inner sep=0pt] at (0.6,28.4)
+    {\LText{Camadas do TerraVault}{TerraVault layers}};
+  \draw[panel] (0.4,0.4) rectangle (61.6,25.6);
+  \node[font=\EdgeFont,text=edgeLabelColour,anchor=north west,inner sep=0pt] at (1.4,24.7)
+    {\LText{As setas apontam para o que cada camada importa.}{Arrows point to what each layer imports.}};
+  \node[io node,text width=29.1cm] (entry) at (31,20.9) {
+    \NodeText{\LText{Interfaces de entrada}{Entry points}}{\LText{API e CLI: montam as peças e iniciam o scan}{API and CLI: put the parts together and start the scan}}};
+  \node[orchestration node,text width=9.7cm,minimum height=2.2cm] (app) at (22,13.1) {
+    \NodeText{\LText{Aplicação}{Application}}{\LText{scanner\\extrator de features}{scanner\\feature extractor}}};
+  \node[io node,text width=9.7cm,minimum height=2.2cm] (infra) at (50.3,13.1) {
+    \NodeText{\LText{Infraestrutura}{Infrastructure}}{\LText{parser HCL, modelo de ML\\PostgreSQL, limite de requisições}{HCL parser, ML model\\PostgreSQL, rate limit}}};
+  \node[rule node,text width=29.1cm] (domain) at (31,5.3) {
+    \NodeText{\LText{Domínio}{Domain}}{\LText{11 regras, severidades e vulnerabilidades}{11 rules, severities and vulnerabilities}}};
+  \draw[flow] (app.north |- entry.south) -- (app.north);
+  \draw[flow] (infra.north |- entry.south) -- (infra.north);
+  \draw[flow] (5.5,0 |- entry.south) -- (5.5,0 |- domain.north);
+  \draw[flow] (app.south) -- (app.south |- domain.north);
+  \draw[flow] (infra.south) -- (infra.south |- domain.north);
+  \node[font=\EdgeFont,text=edgeLabelColour,anchor=south west,inner sep=0pt] at (1.4,1.3)
+    {\LText{Fora do desenho: \Literal{config/} e \Literal{metrics.py}.}{Not drawn: \Literal{config/} and \Literal{metrics.py}.}};
+\end{tikzpicture}
+\end{document}

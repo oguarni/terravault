@@ -1,4 +1,4 @@
-"""Shared utility functions for TerraVault"""
+"""Vulnerability categories derived from the finding message"""
 
 
 def categorize_vulnerability(message: str) -> str:

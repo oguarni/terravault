@@ -3,6 +3,10 @@ from enum import Enum
 from dataclasses import dataclass
 
 
+class TerraformParseError(Exception):
+    """Raised when Terraform file parsing fails"""
+
+
 class Severity(Enum):
     """Security severity levels"""
     CRITICAL = "CRITICAL"
