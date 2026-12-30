@@ -115,10 +115,10 @@
 %   config/settings.py          60/40 default weights
 %   cli.py                      text, JSON and SARIF output
 %
-% Left out on purpose, because the code does not back them at runtime:
+% Left out on purpose:
 %   ml_model_versions           the table exists, but nothing outside the tests uses it
-%   Redis fallback limiter      an unreachable Redis makes /scan fail, not fall back
-%   per-IP limit                behind Caddy the API sees the proxy's address
+%   Redis fallback limiter      added after the VM was shut down, so it never ran there
+%   per-IP limit                same: on the VM every client behind Caddy shared one limit
 %   /docs                       off by default in production, which is what Compose sets
 %   scan cache                  never hits for API uploads, each of which gets a new temp path
 \begin{tikzpicture}[x=0.5cm,y=0.5cm]

@@ -236,7 +236,7 @@ GRAFANA_ADMIN_PASSWORD=<paste from .env.secrets>
 
 TERRAVAULT_PUBLIC_DOMAIN=terravault-<yourname>.duckdns.org
 TERRAVAULT_API_CORS_ORIGINS=["https://terravault-<yourname>.duckdns.org"]
-TERRAVAULT_API_TRUSTED_HOSTS=["terravault-<yourname>.duckdns.org","localhost","127.0.0.1"]
+TERRAVAULT_API_TRUSTED_HOSTS=["terravault-<yourname>.duckdns.org","localhost","127.0.0.1","terravault-api"]
 
 # Interactive docs (/docs, /redoc, /openapi.json) are OFF in production by
 # default. Uncomment to publish Swagger UI on your portfolio site:

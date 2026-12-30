@@ -112,7 +112,10 @@ services:
 
       # CORS + TrustedHost — both pulled from .env (JSON arrays). See .env.example.
       - TERRAVAULT_API_CORS_ORIGINS=${TERRAVAULT_API_CORS_ORIGINS:-["http://localhost:3000"]}
-      - TERRAVAULT_API_TRUSTED_HOSTS=${TERRAVAULT_API_TRUSTED_HOSTS:-["localhost","127.0.0.1"]}
+      - TERRAVAULT_API_TRUSTED_HOSTS=${TERRAVAULT_API_TRUSTED_HOSTS:-["localhost","127.0.0.1","terravault-api"]}
+      # Take the client IP from X-Forwarded-For only when Caddy sends it. Without
+      # this, every client behind Caddy shares one rate limit.
+      - FORWARDED_ALLOW_IPS=172.30.77.2
     networks:
       - terravault-network
     depends_on:
@@ -155,7 +158,8 @@ services:
     environment:
       - TERRAVAULT_PUBLIC_DOMAIN=${TERRAVAULT_PUBLIC_DOMAIN:-localhost}
     networks:
-      - terravault-network
+      terravault-network:
+        ipv4_address: 172.30.77.2  # the address the API trusts, see FORWARDED_ALLOW_IPS
     depends_on:
       terravault-api:
         condition: service_healthy
@@ -252,6 +256,10 @@ networks:
   terravault-network:
     driver: bridge
     name: terravault-network
+    ipam:
+      config:
+        - subnet: 172.30.77.0/24
+          ip_range: 172.30.77.128/25  # dynamic addresses, so none can take Caddy's
 
 volumes:
   redis_data:
