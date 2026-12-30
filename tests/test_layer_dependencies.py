@@ -12,6 +12,7 @@ PACKAGE = Path(__file__).resolve().parent.parent / "terravault"
 # What each part may import from the rest of the package. The API and the CLI put
 # the parts together, so they may import everything and are not listed.
 ALLOWED = {
+    "config": set(),
     "domain": {"config"},
     "application": {"config", "domain", "metrics"},
     "infrastructure": {"config", "domain"},
@@ -31,8 +32,27 @@ def _imported_parts(path: Path) -> set[str]:
             base = package[:len(package) - node.level + 1] if node.level else ()
             module = ".".join((*base, *filter(None, [node.module])))
             names = [f"{module}.{alias.name}" for alias in node.names]
-        parts.update(name.split(".")[1] for name in names if name.startswith("terravault."))
+        # A bare "import terravault" counts too: the package root exports the adapters.
+        parts.update(
+            name.partition(".")[2].partition(".")[0] or "terravault"
+            for name in names if name.partition(".")[0] == "terravault"
+        )
     return parts
+
+
+@pytest.mark.parametrize("statement", [
+    "import terravault as tv",
+    "from terravault import HCLParser",
+    "from .. import infrastructure",
+    "from ..infrastructure.parser import HCLParser",
+])
+def test_outward_imports_are_seen_in_every_form(tmp_path, monkeypatch, statement):
+    monkeypatch.setattr(f"{__name__}.PACKAGE", tmp_path)
+    module = tmp_path / "application" / "scanner.py"
+    module.parent.mkdir()
+    module.write_text(f"def scan():\n    {statement}\n", encoding="utf-8")
+
+    assert not _imported_parts(module) <= ALLOWED["application"]
 
 
 @pytest.mark.parametrize("part", sorted(ALLOWED))
