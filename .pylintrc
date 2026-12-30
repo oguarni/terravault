@@ -5,7 +5,6 @@ ignore-patterns = ^\.venv$
 # Match the project's flake8 config (see CLAUDE.md): 120-char lines.
 max-line-length = 120
 jobs = 0
-suggestion-mode = yes
 
 [MESSAGES CONTROL]
 # Rationale for disables is grouped by category. Each disable either aligns
