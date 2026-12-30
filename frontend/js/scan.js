@@ -171,8 +171,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     function handleFile(file) {
-        if (!file.name.endsWith('.tf') && !file.name.endsWith('.json')) {
-            showError('Invalid file type. Only .tf and .json allowed.');
+        if (!file.name.endsWith('.tf')) {
+            showError('Invalid file type. Only .tf is allowed.');
             return;
         }
         if (file.size > 10 * 1024 * 1024) {

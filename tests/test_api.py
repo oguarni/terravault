@@ -124,6 +124,7 @@ def test_scan_secure_file_returns_low_risk_score(api_client, api_headers, secure
     "filename, content, expected_status, expected_detail_fragment",
     [
         pytest.param("test.txt", b"not terraform", 400, "Terraform file", id="wrong_extension"),
+        pytest.param("main.tf.json", b"{}", 400, "Terraform JSON is not supported", id="terraform_json"),
         pytest.param("empty.tf", b"", 400, "empty", id="empty_body"),
     ],
 )
@@ -225,7 +226,9 @@ def test_malformed_upload_keeps_content_and_paths_private(api_client, api_header
     )
 
     assert response.status_code == 422
-    assert response.json()['detail'] == 'Terraform parse error: the file is not valid HCL or JSON'
+    assert response.json()['detail'] == (
+        'Terraform parse error: the file is not valid HCL. Terraform JSON is not supported.'
+    )
     for forbidden in (canary, tempfile.gettempdir(), '/tmp', 'Token('):
         assert forbidden not in response.text
     assert_private_scan_logs(caplog, canary, upload_paths)
@@ -235,7 +238,7 @@ def test_malformed_upload_keeps_content_and_paths_private(api_client, api_header
 @pytest.mark.parametrize(
     'error_type, expected_detail',
     [
-        ('TerraformParseError', 'Terraform parse error: the file is not valid HCL or JSON'),
+        ('TerraformParseError', 'Terraform parse error: the file is not valid HCL. Terraform JSON is not supported.'),
         ('FileNotFoundError', 'Scan failed: the uploaded file is unavailable'),
         ('PermissionError', 'Scan failed: the uploaded file could not be accessed'),
         ('ValueError', 'Terraform scan failed'),

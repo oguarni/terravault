@@ -424,7 +424,7 @@
             }
           ],
           "request": {
-            "description": "Only .tf and .tf.json uploads are accepted.",
+            "description": "Only .tf uploads are accepted.",
             "method": "POST",
             "header": [
               {

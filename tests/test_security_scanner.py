@@ -49,7 +49,7 @@ def scanner(mock_rule_analyzer, mock_ml_predictor):
         pytest.param(
             "parse_error",
             "this is { definitely not valid HCL",
-            "Invalid HCL/JSON syntax",
+            "Invalid HCL syntax",
             id="invalid_hcl_short_circuits_pipeline",
         ),
         pytest.param(

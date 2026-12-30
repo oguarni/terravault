@@ -1,5 +1,4 @@
 """Unit tests for the HCL parser infrastructure layer."""
-from unittest.mock import patch
 
 import pytest
 
@@ -33,14 +32,13 @@ def test_parse_valid_terraform_file_returns_dict_and_raw_string(tmp_path, parser
     assert len(raw_content) > 0
 
 
-def test_parse_falls_back_to_json_when_hcl_loader_fails(tmp_path, parser):
-    tf_file = tmp_path / "test.tf.json"
+@pytest.mark.parametrize("filename", ["main.tf.json", "main.tf"])
+def test_parse_rejects_terraform_json_with_the_reason(tmp_path, parser, filename):
+    tf_file = tmp_path / filename
     tf_file.write_text('{"resource": {"aws_s3_bucket": {"test": {"bucket": "example"}}}}')
 
-    with patch('hcl2.loads', side_effect=Exception("HCL parse error")):
-        tf_content, _ = parser.parse(str(tf_file))
-
-    assert "resource" in tf_content
+    with pytest.raises(TerraformParseError, match="Terraform JSON is not supported"):
+        parser.parse(str(tf_file))
 
 
 # ---------------------------------------------------------------------------
@@ -57,7 +55,7 @@ def test_parse_falls_back_to_json_when_hcl_loader_fails(tmp_path, parser):
         ),
         pytest.param(
             "invalid_hcl", "invalid.tf", "invalid hcl syntax {",
-            TerraformParseError, "Invalid HCL/JSON syntax",
+            TerraformParseError, "Invalid HCL syntax",
             id="invalid_hcl_syntax",
         ),
         pytest.param(
@@ -108,7 +106,7 @@ def test_parse_error_omits_uploaded_content_and_library_details(tmp_path, parser
     tf_file = tmp_path / 'malformed.tf'
     tf_file.write_text(f'password = "{canary}"\n@invalid')
 
-    with pytest.raises(TerraformParseError, match='Invalid HCL/JSON syntax') as exc_info:
+    with pytest.raises(TerraformParseError, match='Invalid HCL syntax') as exc_info:
         parser.parse(str(tf_file))
 
     message = str(exc_info.value)

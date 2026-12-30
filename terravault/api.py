@@ -352,11 +352,11 @@ async def scan_terraform(
     upload_name = sanitize_filename(file.filename or '') or 'upload.tf'
 
     # Validate file extension
-    if not file.filename or not file.filename.endswith(('.tf', '.tf.json')):
+    if not file.filename or not file.filename.endswith('.tf'):
         logger.warning("Invalid file extension: %s", upload_name)
         raise HTTPException(
             status_code=400,
-            detail="File must be a Terraform file (.tf or .tf.json)"
+            detail="File must be a Terraform file (.tf). Terraform JSON is not supported."
         )
 
     # Read in bounded chunks and stop at the first byte past the cap. Reading the
@@ -415,7 +415,9 @@ async def scan_terraform(
 
         if results['score'] == -1:
             failure_message = {
-                'TerraformParseError': 'Terraform parse error: the file is not valid HCL or JSON',
+                'TerraformParseError': (
+                    'Terraform parse error: the file is not valid HCL. Terraform JSON is not supported.'
+                ),
                 'FileNotFoundError': 'Scan failed: the uploaded file is unavailable',
                 'PermissionError': 'Scan failed: the uploaded file could not be accessed',
             }.get(results.get('error_type') or '', 'Terraform scan failed')

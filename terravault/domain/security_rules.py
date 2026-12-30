@@ -45,8 +45,8 @@ class SecurityRuleEngine:
     def _truthy(value: Any) -> bool:
         """Interpret an HCL attribute as a boolean.
 
-        ``hcl2`` parses ``true``/``false`` to Python bools, but ``.tf.json`` and
-        quoted values can arrive as the strings ``"true"``/``"false"`` — treat
+        ``hcl2`` parses ``true``/``false`` to Python bools, but
+        quoted values arrive as the strings ``"true"``/``"false"`` — treat
         both consistently so a string ``"true"`` is not silently falsy.
         """
         if isinstance(value, bool):

@@ -61,12 +61,12 @@
         <!-- Controls -->
         <div class="lg:col-span-1 space-y-6">
             <div id="drop-zone" tabindex="0" role="button" aria-label="Upload Terraform template" class="cursor-pointer bg-surface-container rounded-xl p-8 border-2 border-dashed border-outline-variant/30 flex flex-col items-center justify-center text-center transition-all hover:border-primary/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background group">
-                <input type="file" id="file-input" class="hidden" accept=".tf,.json" />
+                <input type="file" id="file-input" class="hidden" accept=".tf" />
                 <div class="w-16 h-16 bg-surface-container-high rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                     <span class="material-symbols-outlined text-primary text-3xl" data-icon="cloud_upload">cloud_upload</span>
                 </div>
                 <p class="font-semibold text-lg mb-1">Click to Browse</p>
-                <p class="text-sm text-on-surface-variant mb-6">Support for .tf, .json (Max 10MB)</p>
+                <p class="text-sm text-on-surface-variant mb-6">Support for .tf (Max 10MB)</p>
             </div>
 
             <div id="file-preview" class="hidden bg-surface-container-high rounded-xl p-6 border border-outline-variant/10">

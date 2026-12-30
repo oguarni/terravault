@@ -2,7 +2,6 @@
 from pathlib import Path
 from typing import Tuple, Dict, Any, Optional
 import hcl2
-import json
 import logging
 
 from terravault.config.settings import get_settings
@@ -232,20 +231,14 @@ class HCLParser:
                 f"Cannot read file {filepath}: {type(e).__name__} - {e}"
             ) from e
 
-        # Parse HCL/JSON
+        # Terraform JSON stays out on purpose. The rules read the HCL tree and look for
+        # secrets in HCL text, so a JSON file would crash or lose findings in silence.
         # Note: Timeout is handled at the API level via asyncio.wait_for
         try:
             tf_content = loads_canonical(raw_content)
             logger.debug("Parsed the input as HCL")
             return tf_content, raw_content
         except Exception as hcl_error:  # pylint: disable=broad-exception-caught
-            logger.debug("HCL2 parse failed; trying JSON")
-            # Fallback to JSON parsing for .tf.json files
-            try:
-                tf_content = json.loads(raw_content)
-                logger.debug("Parsed the input as JSON")
-                return tf_content, raw_content
-            except json.JSONDecodeError:
-                raise TerraformParseError(
-                    "Invalid HCL/JSON syntax: the file is not valid HCL or JSON"
-                ) from hcl_error
+            raise TerraformParseError(
+                "Invalid HCL syntax: the file is not valid HCL. Terraform JSON is not supported."
+            ) from hcl_error

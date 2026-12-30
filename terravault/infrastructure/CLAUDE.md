@@ -9,7 +9,7 @@
 ### `parser.py` — `HCLParser`
 - Path traversal protection: only CWD and `/tmp` are allowed
 - Custom exceptions, all subclasses of the domain's `TerraformParseError`: `PathTraversalError`, `FileSizeLimitError`, `ParseTimeoutError`
-- Parse strategy: HCL2 → JSON fallback
+- Parses HCL only. Terraform JSON is rejected: the rules read the HCL tree and look for secrets in HCL text
 - Coverage: 86%
 - Tests use `tmp_path` fixture (resolves to `/tmp`, within allowed dirs)
 

@@ -5,7 +5,7 @@
 % Features: application/feature_extraction.py. Cap, weights and rounding:
 % application/scanner.py and config/settings.py. No example score on purpose: the
 % model part changes between my trained model and the baseline of a fresh clone.
-% .tf.json is left out: the API accepts it, but the rules fail on standard JSON.
+% Only .tf: the parser rejects Terraform JSON.
 \begin{tikzpicture}[x=0.5cm,y=0.5cm]
   \path[use as bounding box] (0,0) rectangle (62,24);
   \fill[white] (0,0) rectangle (62,24);
