@@ -107,7 +107,7 @@
 %   Caddyfile                   TLS, API route allowlist, static frontend
 %   terravault/api.py           API key + bcrypt, 10/minute on /scan, best-effort save
 %   infrastructure/repositories.py   the scan path writes scans + vulnerabilities
-%   docs/DEPLOY_GCP.md          the Google Cloud VM; I deleted it on 2026-07-22
+%   docs/DEPLOY_GCP.md          the Google Cloud VM, which I have since shut down
 %   scripts/gcp_train_launch.sh the training VM behind the model in models/
 %   monitoring/prometheus.yml   10 s scrape, sent by Prometheus to the API
 %   domain/security_rules.py    11 checks
@@ -119,8 +119,8 @@
 %   ml_model_versions           the table exists, but nothing outside the tests uses it
 %   Redis fallback limiter      an unreachable Redis makes /scan fail, not fall back
 %   per-IP limit                behind Caddy the API sees the proxy's address
-%   /docs                       off in production, which is what Compose sets
-%   scan cache                  each upload gets a new temp path, so it never hits
+%   /docs                       off by default in production, which is what Compose sets
+%   scan cache                  never hits for API uploads, each of which gets a new temp path
 \begin{tikzpicture}[x=0.5cm,y=0.5cm]
   \path[use as bounding box] (0,-1.4) rectangle (62,37.6);
   \fill[white] (0,-1.4) rectangle (62,37.6);
@@ -153,7 +153,7 @@
       FastAPI\\
       \LText{chave de API (bcrypt)}{API key (bcrypt)}\\
       \LText{arquivo de até 10 MB}{files up to 10 MB}\\
-      \LText{varredura de até 30 s}{scans up to 30 s}}
+      \LText{timeout do scan: 30 s}{scan timeout: 30 s}}
   };
   \node[artifact node,draw=mlPath,text=mlPath,text width=4.9cm] (models) at (35.5,15.9) {
     \NodeText{\Literal{models/}}{\LText{treino no Google Cloud}{trained on Google Cloud}}
@@ -187,7 +187,7 @@
   % --- Panel B: scan pipeline ---------------------------------------------
   \draw[panel] (0.4,-1.0) rectangle (61.6,12.2);
   \node[panel label] at (1.4,11.4) {
-    \LText{B · Varredura: o mesmo pacote Python na API e na CLI}
+    \LText{B · Scan: o mesmo pacote Python na API e na CLI}
       {B · Scan: the same Python package in the API and the CLI}
   };
 

@@ -83,7 +83,7 @@ if ((failed)); then
     exit 1
 fi
 
-# Copy only after both languages succeed, so they cannot drift apart.
+# Copy only after both language builds succeed.
 for lang in pt en; do
     cp "${WORK_DIR}/${STEM}-${lang}.png" "${WORK_DIR}/${STEM}-${lang}.svg" "${OUTPUT_DIR}/"
 done
