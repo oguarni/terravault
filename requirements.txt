@@ -40,7 +40,9 @@ aiofiles==25.1.0
 redis[hiredis]==8.1.0
 
 # Database (PostgreSQL)
-sqlalchemy==2.0.52
+# The asyncio extra brings greenlet, which the async engine needs. SQLAlchemy 2.1
+# stopped installing it by default.
+sqlalchemy[asyncio]==2.0.52
 asyncpg==0.31.0
 alembic==1.19.1
 
