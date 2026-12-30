@@ -45,7 +45,7 @@ def main() -> None:
     print(f"POSTGRES_PASSWORD={postgres_password}")
     print(f"GRAFANA_ADMIN_PASSWORD={grafana_password}")
     print(f"TERRAVAULT_API_KEY={api_key}")
-    print(f"TERRAVAULT_API_KEY_HASH={api_key_hash}")
+    print(f"TERRAVAULT_API_KEY_HASH='{api_key_hash}'")
 
 
 if __name__ == "__main__":

@@ -230,7 +230,7 @@ Set these exact keys in `.env` (use the values from `.env.secrets`):
 TERRAVAULT_ENVIRONMENT=production
 TERRAVAULT_DEBUG=false
 
-TERRAVAULT_API_KEY_HASH=<paste from .env.secrets>
+TERRAVAULT_API_KEY_HASH='<paste from .env.secrets>'
 POSTGRES_PASSWORD=<paste from .env.secrets>
 GRAFANA_ADMIN_PASSWORD=<paste from .env.secrets>
 
@@ -349,7 +349,7 @@ only the API without touching images, the manual path still works:
 
 ```bash
 python3 scripts/generate_secrets.py    # only use the API key fields
-$EDITOR .env                            # replace TERRAVAULT_API_KEY_HASH
+$EDITOR .env                            # replace TERRAVAULT_API_KEY_HASH, keep the quotes
 docker compose up -d terravault-api
 ```
 
