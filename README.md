@@ -157,10 +157,10 @@ graph LR
 
 | Weight | Component | Method |
 |--------|-----------|--------|
-| **60%** | Rule-based | Deterministic pattern matching — CRITICAL (30pts), HIGH (20pts), MEDIUM (10pts), LOW (5pts), INFO (2pts) |
+| **60%** | Rule-based | Deterministic pattern matching — CRITICAL (30pts), HIGH (20pts), MEDIUM (10pts), LOW (5pts) |
 | **40%** | ML Anomaly | Isolation Forest deviation from learned security baseline |
 
-**Score ranges:** `0-30` Secure · `31-60` Review recommended · `61-100` Critical action required
+**Risk levels:** `0-39` low · `40-69` medium · `70-89` high · `90-100` critical. The CLI fails a file at 70 by default (`--threshold`).
 
 ---
 

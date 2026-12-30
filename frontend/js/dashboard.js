@@ -19,10 +19,10 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
-    // Pure: risk score -> progress-bar color token.
+    // Pure: risk score -> progress-bar color token. Same limits as cli_formatter.py.
     function scoreBarColor(score) {
-        if (score > 60) return 'bg-error';
-        if (score > 30) return 'bg-tertiary-container';
+        if (score >= 70) return 'bg-error';
+        if (score >= 40) return 'bg-tertiary-container';
         return 'bg-emerald-500';
     }
 
