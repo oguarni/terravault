@@ -30,7 +30,7 @@ sudo apt install texlive-latex-extra texlive-pictures texlive-fonts-extra \
 
 The build fails on either of these:
 
-- **Any LaTeX warning.** An overfull box is a clipped label.
+- **Any LaTeX warning.** An overfull box is a label too long for its node.
 - **An SVG that differs from the PNG.** Inkscape's PDF import once dropped
   ligature glyphs from this plate and still exited 0. `dvisvgm` now makes the SVG,
   and Inkscape only rasterises it for the comparison. The score is the largest

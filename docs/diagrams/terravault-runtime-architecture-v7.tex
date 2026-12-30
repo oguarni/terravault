@@ -1,3 +1,5 @@
+% \NodeText uses a tabular, which asks for math fonts at the size of the text.
+\RequirePackage{fix-cm}
 \documentclass[tikz,border=2pt]{standalone}
 
 \usepackage[T1]{fontenc}
@@ -5,7 +7,7 @@
 \usepackage[lining]{FiraMono}
 \usepackage{etoolbox}
 \usepackage{xcolor}
-\usetikzlibrary{arrows.meta,calc,shapes.geometric}
+\usetikzlibrary{arrows.meta,calc}
 
 \providecommand{\diaglang}{pt}
 \ifdefstring{\diaglang}{pt}{}{%
@@ -21,9 +23,10 @@
 \newcommand{\TitleFont}{\fontsize{16}{18}\selectfont\mdseries}
 \newcommand{\SubtitleFont}{\fontsize{12.5}{15}\selectfont\mdseries}
 \newcommand{\EdgeFont}{\fontsize{12}{13.5}\selectfont\mdseries}
-\newcommand{\NodeText}[2]{{\TitleFont #1}\\[0.9mm]{\SubtitleFont #2\par}}
+\newcommand{\NodeText}[2]{{\TitleFont #1}\\[0.9mm]{\SubtitleFont\begin{tabular}{@{}c@{}}#2\end{tabular}\par\vspace{-1.1mm}}}
 
-% Labels break only where they are written to break.
+% Labels break only where they are written to break. The tabular in \NodeText
+% cannot wrap, so a line that is too long is an overfull box and fails the build.
 \hyphenpenalty=10000
 \exhyphenpenalty=10000
 
@@ -32,7 +35,6 @@
 \definecolor{mlPath}{HTML}{17786A}
 \definecolor{scoreDecision}{HTML}{E9A13B}
 \definecolor{infrastructure}{HTML}{4E5A66}
-\definecolor{infrastructureTop}{HTML}{636E78}
 \definecolor{groupBoundaryColour}{HTML}{8A97A3}
 \definecolor{edgeColour}{HTML}{3C4650}
 \definecolor{edgeLabelColour}{HTML}{4A5560}
@@ -61,17 +63,6 @@
     fill=white,
     text=orchestration
   },
-  storage node/.style={
-    base node,
-    rounded corners=0pt,
-    shape=cylinder,
-    shape border rotate=90,
-    aspect=0.1,
-    cylinder uses custom fill,
-    cylinder body fill=infrastructure,
-    cylinder end fill=infrastructureTop,
-    inner ysep=0.8mm
-  },
   panel/.style={
     draw=groupBoundaryColour,
     line width=0.65pt,
@@ -93,7 +84,7 @@
   edge base/.style={draw=edgeColour,line width=1.15pt,line cap=round,line join=round},
   flow/.style={edge base,-{Stealth[length=2.6mm,width=1.8mm]}},
   mount/.style={flow,dash pattern=on 0.35mm off 1.25mm,line width=1.3pt},
-  best effort/.style={flow,dash pattern=on 2.4mm off 1.7mm},
+  best effort/.style={flow,dash pattern=on 1.6mm off 1.2mm},
   junction/.style={circle,fill=edgeColour,inner sep=0pt,minimum size=1.6mm},
   % The label sits in a gap of the line it names. That is what lets the plate
   % go without a legend, so every non-solid line must carry one.
@@ -116,6 +107,8 @@
 %   Caddyfile                   TLS, API route allowlist, static frontend
 %   terravault/api.py           API key + bcrypt, 10/minute on /scan, best-effort save
 %   infrastructure/repositories.py   the scan path writes scans + vulnerabilities
+%   docs/DEPLOY_GCP.md          the Google Cloud VM; I deleted it on 2026-07-22
+%   scripts/gcp_train_launch.sh the training VM behind the model in models/
 %   monitoring/prometheus.yml   10 s scrape, sent by Prometheus to the API
 %   domain/security_rules.py    11 checks
 %   application/feature_extraction.py   8 structural features
@@ -140,7 +133,11 @@
   \draw[panel] (0.4,13.0) rectangle (61.6,34.6);
   \node[panel label] at (1.4,33.8) {\LText{A · Deploy}{A · Deployment}};
   \draw[deployment boundary] (10.4,13.8) rectangle (60.8,33.8);
-  \node[panel label] at (11.4,33.0) {Docker Compose};
+  \node[panel label] (compose) at (11.4,33.0) {Docker Compose};
+  \node[font=\EdgeFont,text=edgeLabelColour,inner sep=0pt,anchor=base west] at ([xshift=2.5mm]compose.base east) {
+    \LText{rodou em uma VM do Google Cloud em 2026, hoje desativada}
+      {ran on a Google Cloud VM in 2026, now shut down}
+  };
 
   \node[io node,text width=3.5cm] (client) at (5.2,25.6) {
     \NodeText{\LText{Cliente HTTP}{HTTP client}}{\LText{navegador ou CI}{browser or CI}}
@@ -154,17 +151,17 @@
   \node[orchestration node,text width=4.9cm,minimum height=5.7cm] (api) at (35.5,25.6) {
     \NodeText{\Literal{terravault-api}}{%
       FastAPI\\
-      \LText{chave de API com bcrypt}{API key, bcrypt hash}\\
+      \LText{chave de API (bcrypt)}{API key (bcrypt)}\\
       \LText{arquivo de até 10 MB}{files up to 10 MB}\\
       \LText{varredura de até 30 s}{scans up to 30 s}}
   };
   \node[artifact node,draw=mlPath,text=mlPath,text width=4.9cm] (models) at (35.5,15.9) {
-    \NodeText{\Literal{models/}}{\LText{treinado offline}{trained offline}}
+    \NodeText{\Literal{models/}}{\LText{treino no Google Cloud}{trained on Google Cloud}}
   };
-  \node[storage node,text width=4.7cm] (postgres) at (54.8,29.7) {
+  \node[io node,text width=4.7cm] (postgres) at (54.8,29.7) {
     \NodeText{PostgreSQL}{scans, vulnerabilities}
   };
-  \node[storage node,text width=4.7cm] (redis) at (54.8,25.6) {
+  \node[io node,text width=4.7cm] (redis) at (54.8,25.6) {
     \NodeText{Redis}{\LText{10/min em}{10/min on} \Literal{/scan}}
   };
   \node[io node,text width=4.7cm] (prometheus) at (54.8,21.5) {
@@ -179,7 +176,7 @@
   \draw[mount] (frontend.north) -- node[edge label] {\LText{somente leitura}{read-only}} (caddy.south);
   \draw[mount] (models.north) -- node[edge label] {\LText{somente leitura}{read-only}} (api.south);
   \draw[best effort] (api.east |- postgres.west) --
-    node[edge label] {\LText{salva em\\melhor esforço}{saves,\\best effort}} (postgres.west);
+    node[edge label] {\LText{salva,\\tolera erros}{saves,\\tolerates errors}} (postgres.west);
   \draw[flow] (api.east |- redis.west) --
     node[edge label] {\LText{verifica o limite}{checks the limit}} (redis.west);
   % Prometheus opens the connection, so the arrow points at the API.
