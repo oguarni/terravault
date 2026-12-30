@@ -8,11 +8,10 @@ from pathlib import Path
 import hashlib
 from typing import Callable, Dict, Any, List, Optional, Tuple, TypeVar
 
-from ..domain.models import Vulnerability, Severity
+from ..domain.models import TerraformParseError, Vulnerability, Severity
 from ..domain.security_rules import SecurityRuleEngine
 from ..config.settings import get_settings
-from ..infrastructure.parser import HCLParser, TerraformParseError
-from ..infrastructure.ml_model import MLPredictor
+from .ports import RiskPredictor, TerraformParser
 from .feature_extraction import (
     FEATURE_BOUNDS,
     FEATURE_NAMES,
@@ -51,9 +50,9 @@ class IntelligentSecurityScanner:
 
     def __init__(
         self,
-        parser: HCLParser,
+        parser: TerraformParser,
         rule_analyzer: SecurityRuleEngine,
-        ml_predictor: MLPredictor,
+        ml_predictor: RiskPredictor,
         rule_weight: Optional[float] = None,
         ml_weight: Optional[float] = None,
     ):

@@ -6,6 +6,7 @@ import json
 import logging
 
 from terravault.config.settings import get_settings
+from terravault.domain.models import TerraformParseError
 
 logger = logging.getLogger(__name__)
 
@@ -65,10 +66,6 @@ def loads_canonical(raw_content: str) -> Dict[str, Any]:
     they exercise the representation production actually sees.
     """
     return hcl2.loads(raw_content, serialization_options=_CANONICAL_OPTIONS)
-
-
-class TerraformParseError(Exception):
-    """Raised when Terraform file parsing fails"""
 
 
 class PathTraversalError(TerraformParseError):

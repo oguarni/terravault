@@ -18,7 +18,7 @@ try:
 except ImportError:  # pragma: no cover
     METRICS_AVAILABLE = False
 
-from terravault.infrastructure.utils import categorize_vulnerability
+from terravault.domain.categories import categorize_vulnerability
 
 logger = logging.getLogger(__name__)
 

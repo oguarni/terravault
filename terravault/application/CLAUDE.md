@@ -2,13 +2,13 @@
 
 ## Scope
 
-Use cases and orchestration. Depends on `domain`; may reference `infrastructure` interfaces only via dependency injection.
+Use cases and orchestration. Depends on `domain`; never imports `infrastructure`: what it needs from there is a `Protocol` in `ports.py`, and the entry points inject the implementation. `tests/test_layer_dependencies.py` enforces it.
 
 ## Files
 
 ### `scanner.py` — `IntelligentSecurityScanner`
 
-Constructor receives `HCLParser`, `SecurityRuleEngine`, `MLPredictor` via DI (no direct instantiation inside).
+Constructor receives a `TerraformParser` and a `RiskPredictor` (`ports.py`), plus the `SecurityRuleEngine`, via DI (no direct instantiation inside).
 
 ## Scan Pipeline
 

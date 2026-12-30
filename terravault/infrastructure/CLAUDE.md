@@ -8,7 +8,7 @@
 
 ### `parser.py` — `HCLParser`
 - Path traversal protection: only CWD and `/tmp` are allowed
-- Custom exceptions: `TerraformParseError`, `PathTraversalError`, `FileSizeLimitError`, `ParseTimeoutError`
+- Custom exceptions, all subclasses of the domain's `TerraformParseError`: `PathTraversalError`, `FileSizeLimitError`, `ParseTimeoutError`
 - Parse strategy: HCL2 → JSON fallback
 - Coverage: 86%
 - Tests use `tmp_path` fixture (resolves to `/tmp`, within allowed dirs)
@@ -41,10 +41,6 @@
 ### `validation.py`
 - `validate_file_hash()`, `validate_scan_id()`, `sanitize_filename()` — standalone, no internal deps
 - Coverage: 94%
-
-### `utils.py`
-- `categorize_vulnerability()` — standalone helper, maps vulnerability messages to categories
-- Coverage: 92%
 
 ### `ml_model.py`
 - See `CLAUDE_ML.md` in this directory for full ML system documentation
