@@ -143,14 +143,14 @@ terravault/
 
 ```mermaid
 graph LR
-    A[".tf or .tf.json file"] --> B[HCL parser]
+    A["Terraform file (.tf)"] --> B[HCL parser]
     B --> C["Rule engine<br>11 checks"]
     B --> D["8 structural features"]
     C --> E["Sum of points<br>capped at 100"]
     D --> F["Isolation Forest<br>0 to 100"]
     E -->|60%| G[Hybrid score]
     F -->|40%| G
-    G --> H["Report<br>score, findings, confidence"]
+    G --> H["Report<br>text, JSON or SARIF"]
 ```
 
 ### Scoring System

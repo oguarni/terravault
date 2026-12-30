@@ -52,6 +52,9 @@ build_plate() {
     if grep -E 'Warning:|Overfull|Underfull|Missing character' "${base}.log" >&2; then
         printf 'LaTeX emitted warnings for %s\n' "${job}" >&2
         return 1
+    elif [[ $? -ne 1 ]]; then
+        printf 'Cannot read the LaTeX log of %s\n' "${job}" >&2
+        return 1
     fi
 
     pdftoppm -png -singlefile -scale-to-x 3121 -scale-to-y -1 "${base}.pdf" "${base}" || return 1
