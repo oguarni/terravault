@@ -1,7 +1,12 @@
 """API integration tests — exercise the real FastAPI pipeline via TestClient."""
+import asyncio
+import contextlib
 import logging
 import os
+import socket
 import tempfile
+import threading
+import time
 
 import pytest
 
@@ -320,3 +325,74 @@ def test_scan_keeps_its_limit_when_redis_is_unreachable(
     assert statuses == [200] * 10 + [429]
     rate_limiting = api_client.get("/health").json()["rate_limiting"]
     assert (rate_limiting["using_redis"], rate_limiting["using_fallback"]) == (False, True)
+
+
+class StallingRedis:
+    """Answers the handshake and PING at once and stalls on everything else."""
+
+    def __init__(self, seconds, stalls):
+        self.commands, self.seconds, self.stalls = [], seconds, stalls
+        self.server = socket.create_server(("127.0.0.1", 0))
+        self.url = f"redis://127.0.0.1:{self.server.getsockname()[1]}"
+        threading.Thread(target=self._accept, daemon=True).start()
+
+    def _accept(self):
+        with contextlib.suppress(OSError):
+            while True:
+                threading.Thread(target=self._serve, args=self.server.accept()[:1], daemon=True).start()
+
+    def _serve(self, connection):
+        replies = {b"HELLO": b"%1\r\n$5\r\nproto\r\n:3\r\n", b"PING": b"+PONG\r\n", b"CLIENT": b"+OK\r\n"}
+        with contextlib.suppress(OSError), connection.makefile("rb") as stream:
+            while header := stream.readline():
+                words = [stream.read(int(stream.readline()[1:]) + 2)[:-2] for _ in range(int(header[1:]))]
+                self.commands.append(words[0].upper())
+                if words[0].upper() not in replies and self.stalls > 0:
+                    self.stalls -= 1
+                    time.sleep(self.seconds)
+                connection.sendall(replies.get(words[0].upper(), b"-ERR stalled\r\n"))
+
+
+def test_scan_stops_retrying_a_redis_that_only_answers_ping(
+    api_client, api_headers, vulnerable_tf, monkeypatch
+):
+    """slowapi used to retry one request for as long as the stall lasted."""
+    from limits.storage import storage_from_string
+    from limits.strategies import FixedWindowRateLimiter
+    from terravault import api
+
+    redis = StallingRedis(seconds=1.1, stalls=4)
+    storage = storage_from_string(redis.url, **api.REDIS_TIMEOUTS)
+    monkeypatch.setattr(api.limiter, "_storage", storage)
+    monkeypatch.setattr(api.limiter, "_limiter", FixedWindowRateLimiter(storage))
+    monkeypatch.setattr(api.limiter, "_storage_dead", False)
+    api.limiter._fallback_storage.reset()  # pylint: disable=protected-access
+
+    response = api_client.post("/scan", files={"file": ("main.tf", vulnerable_tf)}, headers=api_headers)
+
+    redis.server.close()
+    assert response.status_code == 200
+    assert redis.commands.count(b"EVALSHA") <= 2
+
+
+def test_checking_a_wrong_key_does_not_hold_up_other_requests(mock_api_settings, monkeypatch):
+    import httpx
+    from terravault import api
+
+    def slow_check(*_):
+        time.sleep(0.5)
+        return False
+
+    monkeypatch.setattr(api, "verify_api_key_hash", slow_check)
+
+    async def health_during_key_check():
+        transport = httpx.ASGITransport(app=api.app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://localhost") as client:
+            scan = asyncio.create_task(
+                client.post("/scan", files={"file": ("main.tf", b"x")}, headers={"X-API-Key": "wrong"})
+            )
+            await asyncio.sleep(0.1)
+            health = await client.get("/health")
+            return health.status_code, scan.done(), (await scan).status_code
+
+    assert asyncio.run(health_during_key_check()) == (200, False, 403)

@@ -84,9 +84,12 @@ def verify_api_key_hash(api_key: str, hashed_key: str) -> bool:
         return False
 
 
-async def verify_api_key(api_key: str = Security(api_key_header)):
+def verify_api_key(api_key: str = Security(api_key_header)) -> str:
     """
     Verify API key from request header using bcrypt.
+
+    Not async on purpose: FastAPI then runs it in a worker thread, so the bcrypt
+    work of a wrong key does not hold up the other requests.
 
     Args:
         api_key: API key from X-API-Key header
@@ -122,6 +125,13 @@ async def verify_api_key(api_key: str = Security(api_key_header)):
     logger.debug("API key verified successfully")
     return api_key
 
+
+# slowapi talks to Redis on the event loop, and it retries the same request for as long
+# as Redis answers PING but stalls on the count and each round takes over a second.
+# Redis is on the same network and answers in about a millisecond, so a short wait ends
+# that loop at the first retry, with the count in memory.
+REDIS_TIMEOUTS = {"socket_connect_timeout": 0.2, "socket_timeout": 0.2}
+
 # Optional dependencies
 try:
     from prometheus_client import generate_latest
@@ -144,9 +154,11 @@ try:
     limiter = Limiter(  # pylint: disable=invalid-name
         key_func=get_remote_address,
         storage_uri=settings.redis_url if _use_redis else None,
+        storage_options=dict(REDIS_TIMEOUTS) if _use_redis else {},  # type: ignore[arg-type]
         default_limits=[f"{settings.rate_limit_requests}/{settings.rate_limit_window_seconds}seconds"],
         # Redis connects on first use, so an outage surfaces on a request and never
         # here. slowapi then counts the same limits in this process until Redis answers.
+        # Each store keeps its own count, so an outage can give a client one extra quota.
         in_memory_fallback_enabled=True
     )
     RATE_LIMITING_AVAILABLE = True
