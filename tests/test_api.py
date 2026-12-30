@@ -304,6 +304,7 @@ def test_scan_keeps_its_limit_when_redis_is_unreachable(
     monkeypatch.setattr(api.limiter, "_storage", unreachable)
     monkeypatch.setattr(api.limiter, "_limiter", FixedWindowRateLimiter(unreachable))
     monkeypatch.setattr(api.limiter, "_storage_dead", False)
+    monkeypatch.setattr(api, "_use_redis", True)
     api.limiter._fallback_storage.reset()  # pylint: disable=protected-access
 
     statuses = [
@@ -314,3 +315,5 @@ def test_scan_keeps_its_limit_when_redis_is_unreachable(
     ]
 
     assert statuses == [200] * 10 + [429]
+    rate_limiting = api_client.get("/health").json()["rate_limiting"]
+    assert (rate_limiting["using_redis"], rate_limiting["using_fallback"]) == (False, True)

@@ -11,7 +11,7 @@ Top-level application entry points and cross-cutting concerns. These files wire 
 - `load_dotenv()` called before imports (E402 exception — intentional)
 - Components initialized at module level as singletons: `parser`, `rule_analyzer`, `model_manager`, `ml_predictor`, `scanner`, `db_manager`
 - API key auth: bcrypt-hashed keys via `X-API-Key` header (`hash_api_key()`, `verify_api_key_hash()`)
-- Rate limiting: Redis-backed (`slowapi`) with `FallbackRateLimiter` if Redis unavailable
+- Rate limiting: Redis-backed (`slowapi`), which counts in memory while Redis is unreachable; `FallbackRateLimiter` only covers a missing `slowapi`
 - Lifespan handler: validates `api_key_hash` on startup, connects/disconnects DB
 
 #### Endpoints

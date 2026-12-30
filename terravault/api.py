@@ -301,14 +301,21 @@ async def health_check() -> Dict[str, Any]:
     # Check database health
     db_healthy = await db_manager.health_check() if db_manager.is_connected else None
 
+    # slowapi has no public flag for "storage down, counting in memory".
+    using_redis = (
+        RATE_LIMITING_AVAILABLE
+        and _use_redis
+        and not limiter._storage_dead  # pylint: disable=protected-access
+    )
+
     return {
         "status": "healthy",
         "service": "TerraVault",
         "version": "1.0.0",
         "rate_limiting": {
             "enabled": True,  # Always enabled (fallback or Redis)
-            "using_redis": RATE_LIMITING_AVAILABLE,
-            "using_fallback": not RATE_LIMITING_AVAILABLE
+            "using_redis": using_redis,
+            "using_fallback": not using_redis
         },
         "metrics": METRICS_AVAILABLE,
         "database": {
