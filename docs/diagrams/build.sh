@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Build the runtime architecture plate in Portuguese and English, then copy the
-# PNG and SVG of each into the portfolio repository.
+# Build the three TerraVault plates in Portuguese and English, then copy the PNG
+# and SVG of each into the portfolio repository.
 
 set -euo pipefail
 
@@ -10,9 +10,13 @@ export SOURCE_DATE_EPOCH=1704067200
 umask 022
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SOURCE="${SCRIPT_DIR}/terravault-runtime-architecture-v7.tex"
 OUTPUT_DIR="${DIAGRAM_OUTPUT_DIR:-${SCRIPT_DIR}/../../../oguarni.github.io/assets/img}"
-STEM="terravault-runtime-architecture"
+# Published name and source of each plate.
+declare -A PLATES=(
+    [terravault-layered-architecture]=terravault-layered-architecture.tex
+    [terravault-hybrid-data-flow]=terravault-hybrid-data-flow.tex
+    [terravault-runtime-architecture]=terravault-runtime-architecture-v7.tex
+)
 
 for command_name in pdflatex pdftoppm convert dvisvgm inkscape; do
     if ! command -v "${command_name}" >/dev/null 2>&1; then
@@ -25,19 +29,20 @@ if [[ ! -d "${OUTPUT_DIR}" ]]; then
     printf 'Output directory not found: %s\n' "${OUTPUT_DIR}" >&2
     exit 1
 fi
+OUTPUT_DIR="$(cd "${OUTPUT_DIR}" && pwd)"
 
 WORK_DIR="$(mktemp -d)"
 trap 'rm -rf -- "${WORK_DIR:?}"' EXIT
 
-build_language() {
-    local lang="$1"
-    local job="${STEM}-${lang}"
+build_plate() {
+    local stem="$1" lang="$2"
+    local job="${stem}-${lang}"
     local base="${WORK_DIR}/${job}"
     local peak
 
     if ! pdflatex -interaction=nonstopmode -halt-on-error \
         -output-directory="${WORK_DIR}" -jobname="${job}" \
-        "\def\diaglang{${lang}}\input{${SOURCE}}" >"${base}.out" 2>&1; then
+        "\def\diaglang{${lang}}\input{${PLATES[${stem}]}}" >"${base}.out" 2>&1; then
         printf 'pdflatex failed for %s:\n' "${job}" >&2
         grep -A 6 '^!' "${base}.out" >&2 || tail -n 20 "${base}.out" >&2
         return 1
@@ -74,18 +79,29 @@ build_language() {
     printf '%s: SVG matches the page (peak difference %s)\n' "${job}" "${peak}"
 }
 
-build_language pt & pt_pid=$!
-build_language en & en_pid=$!
+# The sources load style.tex by name.
+cd "${SCRIPT_DIR}"
+
 failed=0
-wait "${pt_pid}" || failed=1
-wait "${en_pid}" || failed=1
+for lang in pt en; do
+    pids=()
+    for stem in "${!PLATES[@]}"; do
+        build_plate "${stem}" "${lang}" &
+        pids+=("$!")
+    done
+    for pid in "${pids[@]}"; do
+        wait "${pid}" || failed=1
+    done
+done
 if ((failed)); then
     exit 1
 fi
 
-# Copy only after both language builds succeed.
-for lang in pt en; do
-    cp "${WORK_DIR}/${STEM}-${lang}.png" "${WORK_DIR}/${STEM}-${lang}.svg" "${OUTPUT_DIR}/"
+# Copy only after every build succeeds.
+for stem in "${!PLATES[@]}"; do
+    for lang in pt en; do
+        cp "${WORK_DIR}/${stem}-${lang}.png" "${WORK_DIR}/${stem}-${lang}.svg" "${OUTPUT_DIR}/"
+    done
 done
-printf 'Wrote %s-{pt,en}.{png,svg} to %s\n' "${STEM}" "${OUTPUT_DIR}"
-printf 'Next, in the portfolio: python3 scripts/optimize_images.py --only runtime\n'
+printf 'Wrote %s plates in pt and en to %s\n' "${#PLATES[@]}" "${OUTPUT_DIR}"
+printf 'Next, in the portfolio: python3 scripts/optimize_images.py --only terravault\n'

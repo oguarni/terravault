@@ -1,0 +1,101 @@
+% Shared by the three plates: fonts, colours, node and edge styles, and \LText,
+% which picks Portuguese or English. build.sh sets \diaglang.
+% \NodeText uses a tabular, which asks for math fonts at the size of the text.
+\RequirePackage{fix-cm}
+\documentclass[tikz,border=2pt]{standalone}
+
+\usepackage[T1]{fontenc}
+\usepackage[sfdefault,lining]{FiraSans}
+\usepackage[lining]{FiraMono}
+\usepackage{etoolbox}
+\usepackage{xcolor}
+\usetikzlibrary{arrows.meta,calc}
+
+\providecommand{\diaglang}{pt}
+\ifdefstring{\diaglang}{pt}{}{%
+  \ifdefstring{\diaglang}{en}{}{%
+    \PackageError{style}{Unsupported language '\diaglang'}{Use pt or en.}%
+  }%
+}
+
+\newcommand{\LText}[2]{\ifdefstring{\diaglang}{pt}{#1}{#2}}
+\newcommand{\Literal}[1]{{\ttfamily #1}}
+\newcommand{\PlateTitleFont}{\fontsize{23}{25}\selectfont\bfseries}
+\newcommand{\GroupFont}{\fontsize{14}{16}\selectfont\bfseries}
+\newcommand{\TitleFont}{\fontsize{16}{18}\selectfont\mdseries}
+\newcommand{\SubtitleFont}{\fontsize{12.5}{15}\selectfont\mdseries}
+\newcommand{\EdgeFont}{\fontsize{12}{13.5}\selectfont\mdseries}
+\newcommand{\NodeText}[2]{{\TitleFont #1}\\[0.9mm]{\SubtitleFont\begin{tabular}{@{}c@{}}#2\end{tabular}\par\vspace{-1.1mm}}}
+
+% Labels break only where they are written to break. The tabular in \NodeText
+% cannot wrap, so a line that is too long is an overfull box and fails the build.
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+
+\definecolor{orchestration}{HTML}{16324F}
+\definecolor{ruleDetection}{HTML}{2E5E7E}
+\definecolor{mlPath}{HTML}{17786A}
+\definecolor{scoreDecision}{HTML}{E9A13B}
+\definecolor{infrastructure}{HTML}{4E5A66}
+\definecolor{groupBoundaryColour}{HTML}{8A97A3}
+\definecolor{edgeColour}{HTML}{3C4650}
+\definecolor{edgeLabelColour}{HTML}{4A5560}
+\definecolor{panelTint}{HTML}{F7F9FA}
+
+\tikzset{
+  base node/.style={
+    draw=none,
+    rounded corners=1.6mm,
+    align=center,
+    inner xsep=1.5mm,
+    inner ysep=1.6mm,
+    minimum height=1.45cm,
+    text=white
+  },
+  io node/.style={base node,fill=infrastructure},
+  orchestration node/.style={base node,fill=orchestration},
+  rule node/.style={base node,fill=ruleDetection},
+  ml node/.style={base node,fill=mlPath},
+  score node/.style={base node,fill=scoreDecision,text=orchestration},
+  % Outlined boxes are files on a volume, not processes.
+  artifact node/.style={
+    base node,
+    draw=infrastructure,
+    line width=0.9pt,
+    fill=white,
+    text=orchestration
+  },
+  panel/.style={
+    draw=groupBoundaryColour,
+    line width=0.65pt,
+    rounded corners=1.8mm,
+    fill=panelTint
+  },
+  deployment boundary/.style={
+    draw=groupBoundaryColour,
+    dash pattern=on 3.2mm off 1.8mm,
+    line width=0.85pt,
+    rounded corners=1.8mm
+  },
+  panel label/.style={
+    anchor=north west,
+    font=\GroupFont,
+    text=orchestration,
+    inner sep=0pt
+  },
+  edge base/.style={draw=edgeColour,line width=1.15pt,line cap=round,line join=round},
+  flow/.style={edge base,-{Stealth[length=2.6mm,width=1.8mm]}},
+  mount/.style={flow,dash pattern=on 0.35mm off 1.25mm,line width=1.3pt},
+  best effort/.style={flow,dash pattern=on 1.6mm off 1.2mm},
+  junction/.style={circle,fill=edgeColour,inner sep=0pt,minimum size=1.6mm},
+  % The label sits in a gap of the line it names. That is what lets the plate
+  % go without a legend, so every non-solid line must carry one.
+  edge label/.style={
+    font=\EdgeFont,
+    text=edgeLabelColour,
+    fill=panelTint,
+    inner xsep=0.9mm,
+    inner ysep=0.6mm,
+    align=center
+  }
+}
