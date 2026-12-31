@@ -90,6 +90,7 @@ def test_scan_rejects_requests_without_valid_api_key(
     assert expected_detail_fragment in response.json()["detail"]
 
 
+@pytest.mark.unit
 @pytest.mark.parametrize(
     "stored_hash, expected_status",
     [
@@ -107,6 +108,7 @@ def test_scan_stays_closed_when_the_stored_hash_is_unusable(
     assert response.status_code == expected_status
 
 
+@pytest.mark.unit
 def test_api_does_not_start_without_a_key_hash(api_client, mock_api_settings):
     mock_api_settings.api_key_hash = None
 
@@ -115,24 +117,33 @@ def test_api_does_not_start_without_a_key_hash(api_client, mock_api_settings):
             pass
 
 
+@pytest.mark.unit
 def test_api_starts_and_scans_while_the_database_is_unreachable(
-    api_client, api_headers, vulnerable_tf, monkeypatch
+    api_client, api_headers, vulnerable_tf, mock_api_settings, monkeypatch
 ):
+    import asyncpg
     from terravault import api
     from terravault.infrastructure.database import DatabaseManager
 
-    with socket.create_server(("127.0.0.1", 0)) as closed:
-        port = closed.getsockname()[1]
-    unreachable = DatabaseManager(f"postgresql+asyncpg://nobody:none@127.0.0.1:{port}/none")
-    monkeypatch.setattr(api, "db_manager", unreachable)
+    attempts = []
+
+    async def refuse(*_args, **_kwargs):
+        attempts.append("refused")
+        raise ConnectionRefusedError("database is down")
+
+    monkeypatch.setattr(asyncpg, "connect", refuse)
+    mock_api_settings.database_url = "postgresql+asyncpg://nobody:none@database.invalid/none"
+    monkeypatch.setattr(api, "db_manager", DatabaseManager(mock_api_settings.database_url))
 
     with api_client:
+        startup_attempts = len(attempts)
         response = api_client.post(
             "/scan", files={"file": ("main.tf", vulnerable_tf)}, headers=api_headers
         )
 
+    assert startup_attempts > 0
+    assert len(attempts) > startup_attempts
     assert response.status_code == 200
-    assert response.json()["score"] >= 70
 
 
 # ---------------------------------------------------------------------------

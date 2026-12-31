@@ -49,8 +49,8 @@ def test_parser_rejects_relative_path_traversal_attempts():
 @pytest.mark.parametrize(
     "bad_hash, expected_fragment",
     [
-        pytest.param("change-me", "placeholder", id="placeholder_value_rejected"),
-        pytest.param("tooshort", "too short", id="short_hash_rejected"),
+        pytest.param("Change-Me", "placeholder", id="placeholder_value_rejected"),
+        pytest.param("$2b$12$truncated", "too short", id="truncated_hash_rejected"),
     ],
 )
 def test_settings_rejects_invalid_api_key_hash(bad_hash, expected_fragment):
@@ -58,10 +58,17 @@ def test_settings_rejects_invalid_api_key_hash(bad_hash, expected_fragment):
         Settings(api_key_hash=bad_hash)
 
 
+def test_settings_reject_an_unknown_environment():
+    """A mistyped name would otherwise count as not production and publish the docs."""
+    with pytest.raises(ValueError, match="environment must be one of"):
+        Settings(environment="prod")
+
+
 @pytest.mark.parametrize(
     "environment, enable_docs, expected",
     [
         pytest.param("production", None, False, id="prod_default_off"),
+        pytest.param("PRODUCTION", None, False, id="prod_uppercase_default_off"),
         pytest.param("development", None, True, id="dev_default_on"),
         pytest.param("staging", None, True, id="staging_default_on"),
         pytest.param("production", True, True, id="prod_explicit_on"),
