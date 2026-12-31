@@ -90,6 +90,51 @@ def test_scan_rejects_requests_without_valid_api_key(
     assert expected_detail_fragment in response.json()["detail"]
 
 
+@pytest.mark.parametrize(
+    "stored_hash, expected_status",
+    [
+        pytest.param(None, 503, id="no_hash_configured"),
+        pytest.param("not-a-bcrypt-hash", 403, id="malformed_hash"),
+    ],
+)
+def test_scan_stays_closed_when_the_stored_hash_is_unusable(
+    api_client, api_headers, vulnerable_tf, mock_api_settings, stored_hash, expected_status
+):
+    mock_api_settings.api_key_hash = stored_hash
+
+    response = api_client.post("/scan", files={"file": ("main.tf", vulnerable_tf)}, headers=api_headers)
+
+    assert response.status_code == expected_status
+
+
+def test_api_does_not_start_without_a_key_hash(api_client, mock_api_settings):
+    mock_api_settings.api_key_hash = None
+
+    with pytest.raises(RuntimeError, match="TERRAVAULT_API_KEY_HASH is not set"):
+        with api_client:
+            pass
+
+
+def test_api_starts_and_scans_while_the_database_is_unreachable(
+    api_client, api_headers, vulnerable_tf, monkeypatch
+):
+    from terravault import api
+    from terravault.infrastructure.database import DatabaseManager
+
+    with socket.create_server(("127.0.0.1", 0)) as closed:
+        port = closed.getsockname()[1]
+    unreachable = DatabaseManager(f"postgresql+asyncpg://nobody:none@127.0.0.1:{port}/none")
+    monkeypatch.setattr(api, "db_manager", unreachable)
+
+    with api_client:
+        response = api_client.post(
+            "/scan", files={"file": ("main.tf", vulnerable_tf)}, headers=api_headers
+        )
+
+    assert response.status_code == 200
+    assert response.json()["score"] >= 70
+
+
 # ---------------------------------------------------------------------------
 # Scan behaviour — high/low risk on real Terraform content
 # ---------------------------------------------------------------------------
