@@ -7,10 +7,10 @@
 pytest==9.2.0
 pytest-cov==7.1.0
 pytest-mock==3.17.0
-pytest-asyncio==1.4.1.post1
+pytest-asyncio==1.5.0
 pytest-benchmark==5.3.1
 pytest-timeout==2.4.0
-coverage>=7.17.2
+coverage>=7.18.1
 httpx<0.29
 psutil==7.2.2
 
@@ -18,7 +18,7 @@ psutil==7.2.2
 # 4.0.9 fixes CVE-2026-114608 (GHSA-22qq-2fwx-7p67: code execution through a
 # pickled stats cache in PYLINT_HOME). 4.0.10 is the last 4.0.x patch; staying
 # on the 4.0 line keeps the checker set the 10.00/10 floor was measured with.
-pylint==4.1.3
+pylint==4.2.1
 # 26.3.1 fixes PYSEC-2026-2121 (cache poisoning through --python-cell-magics)
 # and PYSEC-2026-2120 (the GitHub action's use_pyproject option); 26.10.1 fixes
 # CVE-2026-114134 (GHSA-cg8m-r9f2-5wm2: the action installs an unvalidated
@@ -26,7 +26,7 @@ pylint==4.1.3
 # here — the Quality Gate runs pylint/flake8/bandit/mypy, and `black --check`
 # already reported 43 files needing reformatting under the old pin, so the
 # tree was never black-clean to begin with.
-black==26.10.1
+black==26.12.0
 flake8==7.5.0
 pre-commit==4.6.2
 # Transitive (pre-commit -> virtualenv, python-discovery). 4.3.0 is the first
@@ -37,10 +37,10 @@ pre-commit==4.6.2
 filelock==4.3.0
 
 # Type checking
-mypy==2.4.1
-types-PyYAML==6.0.12.20261103
+mypy==2.5.0
+types-PyYAML==6.0.12.20261226
 types-redis==4.6.0.20241004
-types-aiofiles>=25.1.0.20261107
+types-aiofiles>=25.1.0.20261220
 
 # Security scanning
 bandit==1.9.4
@@ -53,7 +53,7 @@ pip-audit==2.10.1
 # cyclonedx-bom 7.3.1 was the first bump whose cyclonedx-python-lib caps it at
 # `lxml<7`, and 8.0.1 keeps that cap. `make sbom` still works with 8.0.1: I
 # generated a CycloneDX 1.6 document with it.
-cyclonedx-bom==8.0.1
+cyclonedx-bom==9.0.2
 # Pinned for the same reason as starlette: a transitive security floor should
 # be reproducible, not left to whatever satisfies `lxml<7` on the day.
 lxml==6.1.2
